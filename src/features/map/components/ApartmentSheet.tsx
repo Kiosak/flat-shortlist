@@ -66,17 +66,15 @@ export function ApartmentSheet({
               <div className="space-y-3 rounded-xl border bg-muted/50 p-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <div>
-                    <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                      {t('rent')}
-                    </div>
-                    <div className="text-2xl font-bold text-foreground">
+                    <div className="text-xs font-medium text-muted-foreground">{t('rent')}</div>
+                    <div className="text-2xl font-semibold tabular-nums text-foreground">
                       {formatPrice(a.price, a.currency)}
                     </div>
                   </div>
                   {a.deposit != null && (
                     <div className="text-right">
                       <div className="text-xs text-muted-foreground">{t('deposit')}</div>
-                      <div className="text-sm font-semibold text-foreground">
+                      <div className="text-sm font-medium tabular-nums text-foreground">
                         {formatPrice(a.deposit, a.currency)}
                       </div>
                     </div>
@@ -84,7 +82,7 @@ export function ApartmentSheet({
                 </div>
 
                 {(a.utilitiesNote || a.commissionNote) && (
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 border-t pt-2.5 text-xs">
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 border-t pt-3 text-xs">
                     {a.utilitiesNote && (
                       <span className="text-muted-foreground">
                         <strong className="font-medium text-foreground">{t('extra')}:</strong>{' '}
@@ -103,11 +101,9 @@ export function ApartmentSheet({
               <SpecGrid apartment={a} />
 
               {cleanNote && (
-                <div className="space-y-1.5">
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    {t('notes')}
-                  </h3>
-                  <p className="whitespace-pre-wrap rounded-xl border bg-muted/50 p-3.5 text-base leading-relaxed text-foreground sm:text-sm">
+                <div className="space-y-2">
+                  <h3 className="text-xs font-medium text-muted-foreground">{t('notes')}</h3>
+                  <p className="whitespace-pre-wrap rounded-xl border bg-muted/50 p-4 text-base leading-relaxed text-foreground sm:text-sm">
                     {cleanNote}
                   </p>
                 </div>
@@ -120,7 +116,7 @@ export function ApartmentSheet({
               )}
             </div>
 
-            <div className="shrink-0 border-t bg-background px-5 py-3.5">
+            <div className="shrink-0 border-t bg-background px-5 py-3">
               <div className="flex gap-2">
                 <Link
                   href={`/apartments/${a.id}`}

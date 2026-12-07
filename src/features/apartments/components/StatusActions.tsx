@@ -1,6 +1,6 @@
 'use client';
 
-import { Flame, Star } from 'lucide-react';
+import { Flame, PhoneCall, Star } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useAdmin } from '@/components/AdminProvider';
 import { Button } from '@/components/ui/button';
@@ -26,15 +26,22 @@ export function StatusActions({ apartment, onChange, onToggleTop }: Props) {
           variant={apartment.isTop ? 'destructive' : 'outline'}
           onClick={onToggleTop}
         >
-          <Flame className="h-3.5 w-3.5" /> {t('top')}
+          <Flame className="h-4 w-4" strokeWidth={1.5} /> {t('top')}
         </Button>
       )}
+      <Button
+        size="sm"
+        variant={apartment.status === 'contacted' ? 'default' : 'outline'}
+        onClick={() => toggle('contacted')}
+      >
+        <PhoneCall className="h-4 w-4" strokeWidth={1.5} /> {t('contacted')}
+      </Button>
       <Button
         size="sm"
         variant={apartment.status === 'favorite' ? 'default' : 'outline'}
         onClick={() => toggle('favorite')}
       >
-        <Star className="h-3.5 w-3.5" /> {t('favorite')}
+        <Star className="h-4 w-4" strokeWidth={1.5} /> {t('favorite')}
       </Button>
       <Button
         size="sm"

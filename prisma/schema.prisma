@@ -62,8 +62,29 @@ model Apartment {
   userNotes      String?   @map("user_notes")
   questions      String[]  @default([])
 
+  calendarEvents CalendarEvent[]
+
   createdAt      DateTime  @default(now()) @map("created_at")
   updatedAt      DateTime  @updatedAt @map("updated_at")
 
   @@map("apartments")
+}
+
+model CalendarEvent {
+  id          String     @id @default(uuid())
+  apartmentId String?    @map("apartment_id")
+  apartment   Apartment? @relation(fields: [apartmentId], references: [id], onDelete: SetNull)
+  title       String
+  location    String?
+  lat         Float?
+  lng         Float?
+  startsAt    DateTime   @map("starts_at")
+  endsAt      DateTime?  @map("ends_at")
+  notes       String?
+  externalUid String?    @unique @map("external_uid")
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  @@index([startsAt])
+  @@map("calendar_events")
 }

@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  Pencil,
   Phone,
   RefreshCw,
   Save,
@@ -22,9 +23,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { gallery, safeExternalUrl, type Apartment } from '@/domain/apartment';
+import type { CalendarEvent } from '@/domain/calendar';
 import { apartmentsApi } from '../api';
 import { formatArea, formatPrice } from '../format';
 import { AmenityBadges } from './AmenityBadges';
+import { ApartmentViewingsCard } from './ApartmentViewingsCard';
+import { EditApartmentSheet } from './EditApartmentSheet';
 import { QuestionsCard } from './QuestionsCard';
 import { SourceBadges } from './SourceBadges';
 import { StatusActions } from './StatusActions';
@@ -115,7 +119,13 @@ function Lightbox({
   );
 }
 
-export default function ApartmentDetails({ initialApartment }: { initialApartment: Apartment }) {
+export default function ApartmentDetails({
+  initialApartment,
+  initialEvents = [],
+}: {
+  initialApartment: Apartment;
+  initialEvents?: CalendarEvent[];
+}) {
   const router = useRouter();
   const { isAdmin } = useAdmin();
   const tApp = useTranslations('app');
@@ -124,6 +134,7 @@ export default function ApartmentDetails({ initialApartment }: { initialApartmen
   const [notes, setNotes] = useState(apt.userNotes ?? '');
   const [busy, setBusy] = useState<'save' | 'scrape' | 'delete' | null>(null);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
 
   const isScraping = busy === 'scrape' || apt.scrapeStatus === 'pending';
 
@@ -185,12 +196,18 @@ export default function ApartmentDetails({ initialApartment }: { initialApartmen
     apt.totalMonthly ?? (apt.price != null && hasExtraFees ? feeSum : null);
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 px-3 py-5 sm:px-5 sm:py-8">
+    <main className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
       <nav className="flex flex-wrap items-center justify-between gap-2">
         <Link href="/" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
           <ArrowLeft className="h-4 w-4" /> {tApp('backToMap')}
         </Link>
         <div className="flex items-center gap-2">
+          {isAdmin && (
+            <Button variant="outline" size="sm" disabled={!!busy} onClick={() => setEditOpen(true)}>
+              <Pencil className="h-4 w-4" strokeWidth={1.5} />
+              <span className="hidden sm:inline">{t('edit')}</span>
+            </Button>
+          )}
           {isAdmin && (
             <Button
               variant="outline"
@@ -235,19 +252,19 @@ export default function ApartmentDetails({ initialApartment }: { initialApartmen
       {photos.length > 0 && (
         <>
           <div className="sm:hidden">
-            <PhotoCarousel photos={photos} />
+            <PhotoCarousel photos={photos} onPhotoClick={setLightboxIdx} />
           </div>
           <div className="hidden gap-2 overflow-hidden rounded-2xl sm:grid sm:grid-cols-4 sm:grid-rows-2 sm:h-[400px]">
             <button
               type="button"
               onClick={() => setLightboxIdx(0)}
-              className="relative col-span-2 row-span-2 overflow-hidden bg-slate-200"
+              className="relative col-span-2 row-span-2 overflow-hidden bg-muted"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={photos[0]}
                 alt=""
-                className="h-full w-full object-cover transition hover:scale-105"
+                className="h-full w-full object-cover transition-opacity hover:opacity-90"
               />
             </button>
             {photos.slice(1, 5).map((src, i) => {
@@ -257,13 +274,13 @@ export default function ApartmentDetails({ initialApartment }: { initialApartmen
                   key={src}
                   type="button"
                   onClick={() => setLightboxIdx(i + 1)}
-                  className="relative overflow-hidden bg-slate-200"
+                  className="relative overflow-hidden bg-muted"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={src}
                     alt=""
-                    className="h-full w-full object-cover transition hover:scale-105"
+                    className="h-full w-full object-cover transition-opacity hover:opacity-90"
                   />
                   {isLastVisible && (
                     <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-sm font-semibold text-white">
@@ -280,11 +297,11 @@ export default function ApartmentDetails({ initialApartment }: { initialApartmen
       {/* Header + Price Banner */}
       <header className="space-y-3 rounded-2xl border bg-card p-4 sm:p-6">
         <SourceBadges apartment={apt} />
-        <h1 className="text-xl font-bold text-foreground sm:text-2xl">
+        <h1 className="text-xl font-medium tracking-tight text-foreground sm:text-2xl">
           {apt.title ?? t('untitled')}
         </h1>
-        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <span className="text-2xl font-bold text-foreground sm:text-3xl">
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 tabular-nums">
+          <span className="text-2xl font-semibold text-foreground sm:text-3xl">
             {formatPrice(apt.price, apt.currency)}
           </span>
           {apt.adminFee != null && (
@@ -303,8 +320,8 @@ export default function ApartmentDetails({ initialApartment }: { initialApartmen
             }
           />
           {apt.contact && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-medium text-foreground">
-              <Phone className="h-3.5 w-3.5" /> {apt.contact}
+            <span className="inline-flex items-center gap-1.5 rounded-md border bg-muted/60 px-3 py-1 text-xs font-medium text-foreground">
+              <Phone className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} /> {apt.contact}
             </span>
           )}
         </div>
@@ -388,6 +405,8 @@ export default function ApartmentDetails({ initialApartment }: { initialApartmen
         </Card>
       </div>
 
+      {isAdmin && <ApartmentViewingsCard apartment={apt} initialEvents={initialEvents} />}
+
       {isAdmin && (
         <QuestionsCard
           questions={apt.questions ?? []}
@@ -450,6 +469,18 @@ export default function ApartmentDetails({ initialApartment }: { initialApartmen
           index={lightboxIdx}
           onClose={() => setLightboxIdx(null)}
           onChange={setLightboxIdx}
+        />
+      )}
+
+      {isAdmin && (
+        <EditApartmentSheet
+          key={`${apt.id}-${apt.version}`}
+          apartment={apt}
+          open={editOpen}
+          onOpenChange={setEditOpen}
+          onSave={async (patch) => {
+            await run('save', () => apartmentsApi.update(apt.id, patch));
+          }}
         />
       )}
     </main>

@@ -15,3 +15,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+Read CONSTRAINTS.md before writing code. Do not weaken it to make a change pass.
+
+## Project Quick Reference
+
+- **Docs**: `docs/architecture.md` (layout & layers), `docs/configuration.md` (env & auth), `docs/deployment.md`.
+- **Checks**: `npm run check:fast` (`typecheck` + `lint`) after edits; `npm run check:task` (includes `test:coverage`, must stay ≥ 80%) before finishing a task.
+- **Database**: Prisma schema in `prisma/schema.prisma`; create migrations with `npm run db:migrate:dev`.
+- **Boundaries**: Keep pure domain/utility logic in `src/domain/` or `src/lib/` with `*.test.ts` unit tests; mark server-only modules with `import 'server-only'`; guard all mutating or admin API routes with `adminAuthService.requireAdmin()`.

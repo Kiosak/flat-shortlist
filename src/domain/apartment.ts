@@ -95,3 +95,26 @@ export function gallery(a: Pick<Apartment, 'images' | 'remoteImages'>): string[]
 export function safeExternalUrl(url: string): string {
   return /^https?:\/\//i.test(url) ? url : '#';
 }
+
+export function effectiveTotalMonthly(
+  a: Pick<
+    Apartment,
+    'price' | 'adminFee' | 'mediaFee' | 'electricityFee' | 'gasFee' | 'totalMonthly'
+  >,
+): number | null {
+  if (a.totalMonthly != null) return a.totalMonthly;
+  if (a.price == null) return null;
+  const extras = (a.adminFee ?? 0) + (a.mediaFee ?? 0) + (a.electricityFee ?? 0) + (a.gasFee ?? 0);
+  return a.price + extras;
+}
+
+export function pricePerM2(
+  a: Pick<
+    Apartment,
+    'price' | 'adminFee' | 'mediaFee' | 'electricityFee' | 'gasFee' | 'totalMonthly' | 'areaM2'
+  >,
+): number | null {
+  const total = effectiveTotalMonthly(a);
+  if (total == null || a.areaM2 == null || a.areaM2 <= 0) return null;
+  return Math.round(total / a.areaM2);
+}

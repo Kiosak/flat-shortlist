@@ -75,10 +75,7 @@ function buildScrapeSuccessPatch(
  * If a concurrent user edit bumps `version` mid-scrape, re-reads the latest row
  * and retries so scraped data is preserved and `scrapeStatus` never stays stuck at `pending`.
  */
-export async function runScrapeSync(
-  id: string,
-  deps: ScrapeSyncDeps,
-): Promise<Apartment | null> {
+export async function runScrapeSync(id: string, deps: ScrapeSyncDeps): Promise<Apartment | null> {
   const apt = await deps.repo.findById(id);
   if (!apt) return null;
   const now = new Date().toISOString();

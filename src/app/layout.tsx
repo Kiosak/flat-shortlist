@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono, Roboto } from 'next/font/google';
+import { Geist, Geist_Mono } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import { AdminProvider } from '@/components/AdminProvider';
@@ -9,10 +9,8 @@ import { adminAuthService } from '@/server/auth/admin';
 import './globals.css';
 import { cn } from '@/lib/utils';
 
-const roboto = Roboto({ subsets: ['latin'], variable: '--font-sans' });
-
 const geistSans = Geist({
-  variable: '--font-geist-sans',
+  variable: '--font-sans',
   subsets: ['latin'],
 });
 
@@ -38,14 +36,7 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
     <html
       lang={locale}
       suppressHydrationWarning
-      className={cn(
-        'h-full',
-        'antialiased',
-        geistSans.variable,
-        geistMono.variable,
-        'font-sans',
-        roboto.variable,
-      )}
+      className={cn('h-full antialiased font-sans', geistSans.variable, geistMono.variable)}
     >
       <body className="flex min-h-dvh flex-col bg-background text-foreground">
         <ThemeProvider

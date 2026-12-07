@@ -5,20 +5,26 @@
 ```text
 src/
 ├── app/                  # Next.js App Router pages & API routes
-│   ├── page.tsx          # Map overview
+│   ├── page.tsx          # Apartment table & stats overview
+│   ├── map/              # Interactive map & day viewing route (?date=YYYY-MM-DD)
+│   ├── calendar/         # Admin viewing planner & .ics import/export
 │   ├── add/              # Add apartment page
-│   ├── apartments/[id]/  # Apartment detail page
-│   └── api/apartments/   # REST API (CRUD + /scrape)
-├── components/           # Shared UI components (shadcn/ui, header, carousel)
+│   ├── apartments/[id]/  # Apartment detail, edit sheet & viewings
+│   └── api/
+│       ├── apartments/   # Apartment REST API (CRUD + /scrape)
+│       └── events/       # Calendar events REST API (admin-only)
+├── components/           # Shared UI components (shadcn/ui, header, route tabs, theme)
 ├── config/               # Env validation, geo defaults, scraper config
-├── domain/               # Core Apartment types & source detection
+├── domain/               # Core Apartment & CalendarEvent types, pure helpers
 ├── features/
-│   ├── apartments/       # Forms, details, status actions, API client
-│   └── map/              # Google Maps view, markers, detail sheet, search
+│   ├── apartments/       # Table, details, edit sheet, viewings card, status actions
+│   ├── calendar/         # Calendar planner & events API client
+│   └── map/              # Google Maps view, markers, detail sheet, day route overlay
 ├── i18n/                 # next-intl setup (en, pl)
+├── lib/                  # Shared utilities (http client, ICS parser/builder, geo)
 └── server/
     ├── auth/             # Admin auth & HMAC-signed expiring session tokens
-    ├── db/               # Prisma client & apartment repository
+    ├── db/               # Prisma client, apartment & calendar repositories
     ├── http/             # Zod validation, SSRF/DNS guard, rate limiter, error handler
     ├── scraper/          # Jina + direct HTML scraper, AI/DOM extractors, image cache
     │   ├── image-cache.ts

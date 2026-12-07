@@ -1,14 +1,13 @@
+import { ApartmentTable } from '@/features/apartments/components/ApartmentTable';
+import { adminAuthService } from '@/server/auth/admin';
+import { calendarRepository } from '@/server/db/calendar.repository';
 import { apartmentService } from '@/server/services/apartment.service';
-import { env } from '@/config/env';
-import ApartmentMap from '@/features/map/components/ApartmentMap';
 
 export default async function HomePage() {
-  const apartments = await apartmentService.list();
-  return (
-    <ApartmentMap
-      initialApartments={apartments}
-      apiKey={env.googleMapsApiKey}
-      mapId={env.googleMapsMapId}
-    />
-  );
+  const [apartments, isAdmin] = await Promise.all([
+    apartmentService.list(),
+    adminAuthService.isAdmin(),
+  ]);
+  const events = isAdmin ? await calendarRepository.findAll() : [];
+  return <ApartmentTable initialApartments={apartments} events={events} />;
 }

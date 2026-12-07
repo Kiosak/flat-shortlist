@@ -6,20 +6,39 @@ import { useTheme } from 'next-themes';
 import { useTranslations } from 'next-intl';
 import { DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM } from '@/config/geo.config';
 import type { Apartment } from '@/domain/apartment';
+import type { CalendarEvent } from '@/domain/calendar';
 import { useApartments } from '@/features/apartments/use-apartments';
 import { ApartmentMarker } from './ApartmentMarker';
 import { ApartmentSheet } from './ApartmentSheet';
+import { DayRouteOverlay } from './DayRouteOverlay';
 import { MapSearchBox } from './MapSearchBox';
 import { MyLocationControl } from './MyLocationControl';
 
-type Props = { initialApartments: Apartment[]; apiKey: string; mapId?: string };
+type Props = {
+  initialApartments: Apartment[];
+  initialFocusId?: string;
+  routeDate?: string;
+  dayEvents?: CalendarEvent[];
+  apiKey: string;
+  mapId?: string;
+};
 
-export default function ApartmentMap({ initialApartments, apiKey, mapId }: Props) {
+export default function ApartmentMap({
+  initialApartments,
+  initialFocusId,
+  routeDate,
+  dayEvents = [],
+  apiKey,
+  mapId,
+}: Props) {
   const { resolvedTheme } = useTheme();
   const { apartments, busyId, update, scrape } = useApartments(initialApartments);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(initialFocusId ?? null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
+  const focused = initialFocusId ? apartments.find((a) => a.id === initialFocusId) : null;
+  const initialCenter = focused ? { lat: focused.lat, lng: focused.lng } : DEFAULT_MAP_CENTER;
+  const initialZoom = focused ? 16 : DEFAULT_MAP_ZOOM;
   const selected = apartments.find((a) => a.id === selectedId) ?? null;
 
   return (
@@ -28,8 +47,8 @@ export default function ApartmentMap({ initialApartments, apiKey, mapId }: Props
         <APIProvider apiKey={apiKey}>
           <MapSearchBox />
           <Map
-            defaultCenter={DEFAULT_MAP_CENTER}
-            defaultZoom={DEFAULT_MAP_ZOOM}
+            defaultCenter={initialCenter}
+            defaultZoom={initialZoom}
             mapId={mapId}
             colorScheme={resolvedTheme === 'dark' ? 'DARK' : 'LIGHT'}
             mapTypeControlOptions={{ position: ControlPosition.LEFT_BOTTOM }}
@@ -37,6 +56,9 @@ export default function ApartmentMap({ initialApartments, apiKey, mapId }: Props
             className="h-full w-full"
           >
             <MyLocationControl />
+            {routeDate && dayEvents.length > 0 && (
+              <DayRouteOverlay date={routeDate} events={dayEvents} apartments={apartments} />
+            )}
             {apartments.map((a) => (
               <ApartmentMarker
                 key={a.id}
@@ -69,7 +91,7 @@ function MissingKeyNotice({ count }: { count: number }) {
   const t = useTranslations('map');
   return (
     <div className="flex h-full items-center justify-center p-6">
-      <div className="max-w-md space-y-3 rounded-xl border bg-white p-6 text-center shadow-lg">
+      <div className="max-w-md space-y-3 rounded-xl border bg-card p-6 text-center shadow-sm">
         <h2 className="text-lg font-semibold">{t('missingKeyTitle')}</h2>
         <p className="text-sm text-muted-foreground">{t('missingKeyBody')}</p>
         <p className="text-xs text-muted-foreground">{t('savedCount', { count })}</p>

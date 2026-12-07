@@ -2,19 +2,26 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Plus } from 'lucide-react';
+import { Calendar, List, MapPin, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { buttonVariants } from '@/components/ui/button';
 import { AdminAuthButton } from '@/components/AdminAuthButton';
 import { useAdmin } from '@/components/AdminProvider';
 import { LocaleSwitcher } from '@/components/LocaleSwitcher';
+import { RouteTabs, type RouteTabItem } from '@/components/RouteTabs';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { buttonVariants } from '@/components/ui/button';
 
 export function AppHeader() {
   const pathname = usePathname();
   const t = useTranslations('app');
   const { isAdmin } = useAdmin();
   const showAddButton = pathname !== '/add' && isAdmin;
+
+  const navItems: RouteTabItem[] = [
+    { href: '/', label: t('navList'), icon: List },
+    { href: '/map', label: t('navMap'), icon: MapPin },
+    ...(isAdmin ? [{ href: '/calendar', label: t('navCalendar'), icon: Calendar }] : []),
+  ];
 
   return (
     <header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between gap-2 border-b bg-background/95 px-3 backdrop-blur sm:px-5">
@@ -41,10 +48,11 @@ export function AppHeader() {
         </span>
       </Link>
 
-      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+      <div className="flex shrink-0 items-center gap-2">
+        <RouteTabs items={navItems} pathname={pathname} />
         {showAddButton && (
           <Link href="/add" className={buttonVariants({ size: 'sm' })}>
-            <Plus className="h-4 w-4" />
+            <Plus className="h-4 w-4" strokeWidth={1.5} />
             <span className="hidden sm:inline">{t('addNote')}</span>
           </Link>
         )}

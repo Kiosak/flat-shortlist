@@ -38,7 +38,10 @@ function parseMappedIpv4(lowerHexIp: string): string | null {
 }
 
 export function isPrivateOrReservedIp(rawIp: string): boolean {
-  const ip = rawIp.replace(/^\[|\]$/g, '').split('%')[0].toLowerCase();
+  const ip = rawIp
+    .replace(/^\[|\]$/g, '')
+    .split('%')[0]
+    .toLowerCase();
   const version = isIP(ip);
   if (version === 4) return isPrivateIpv4(ip);
   if (version !== 6) return true;
@@ -72,10 +75,7 @@ export function isSafeHttpUrl(raw: string): boolean {
   }
 }
 
-export type LookupAllFn = (
-  hostname: string,
-  options: { all: true },
-) => Promise<LookupAddress[]>;
+export type LookupAllFn = (hostname: string, options: { all: true }) => Promise<LookupAddress[]>;
 
 /**
  * Validates URL syntax and resolves DNS to ensure no target address is private or reserved.

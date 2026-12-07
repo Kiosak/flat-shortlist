@@ -3,7 +3,13 @@
 import { useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-export function PhotoCarousel({ photos }: { photos: string[] }) {
+export function PhotoCarousel({
+  photos,
+  onPhotoClick,
+}: {
+  photos: string[];
+  onPhotoClick?: (index: number) => void;
+}) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
 
@@ -25,21 +31,33 @@ export function PhotoCarousel({ photos }: { photos: string[] }) {
   }
 
   return (
-    <div className="group relative overflow-hidden rounded-xl border bg-slate-100">
+    <div className="group relative overflow-hidden rounded-xl border bg-muted">
       <div
         ref={scrollerRef}
         onScroll={handleScroll}
         className="flex snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {photos.map((src, i) => (
-          // eslint-disable-next-line @next/next/no-img-element -- local/remote mix, sizes unknown
-          <img
-            key={src}
-            src={src}
-            alt={`Photo ${i + 1}`}
-            className="h-64 w-full shrink-0 snap-center object-cover sm:h-72"
-          />
-        ))}
+        {photos.map((src, i) =>
+          onPhotoClick ? (
+            <button
+              key={src}
+              type="button"
+              onClick={() => onPhotoClick(i)}
+              className="h-64 w-full shrink-0 snap-center overflow-hidden sm:h-72"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- local/remote mix, sizes unknown */}
+              <img src={src} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" />
+            </button>
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element -- local/remote mix, sizes unknown
+            <img
+              key={src}
+              src={src}
+              alt={`Photo ${i + 1}`}
+              className="h-64 w-full shrink-0 snap-center object-cover sm:h-72"
+            />
+          ),
+        )}
       </div>
 
       {photos.length > 1 && (
@@ -49,20 +67,20 @@ export function PhotoCarousel({ photos }: { photos: string[] }) {
             onClick={() => scrollTo(index - 1)}
             disabled={index === 0}
             aria-label="Previous photo"
-            className="absolute left-2.5 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-1.5 text-slate-900 shadow-md transition hover:bg-white disabled:opacity-35"
+            className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-background/90 p-2 text-foreground shadow-sm transition-opacity hover:bg-background disabled:opacity-35"
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="h-4 w-4" strokeWidth={1.5} />
           </button>
           <button
             type="button"
             onClick={() => scrollTo(index + 1)}
             disabled={index === photos.length - 1}
             aria-label="Next photo"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-1.5 text-slate-900 shadow-md transition hover:bg-white disabled:opacity-35"
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-background/90 p-2 text-foreground shadow-sm transition-opacity hover:bg-background disabled:opacity-35"
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
           </button>
-          <span className="absolute bottom-2.5 right-3 rounded-full bg-slate-900/75 px-2.5 py-0.5 text-xs font-medium text-white">
+          <span className="absolute bottom-2 right-2 rounded-md bg-foreground/80 px-2 py-0.5 text-xs font-medium tabular-nums text-background">
             {index + 1} / {photos.length}
           </span>
         </>

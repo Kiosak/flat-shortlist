@@ -1,13 +1,19 @@
 import { notFound } from 'next/navigation';
-import { apartmentService } from '@/server/services/apartment.service';
-import { NotFoundError } from '@/server/errors';
 import ApartmentDetails from '@/features/apartments/components/ApartmentDetails';
+import { adminAuthService } from '@/server/auth/admin';
+import { calendarRepository } from '@/server/db/calendar.repository';
+import { NotFoundError } from '@/server/errors';
+import { apartmentService } from '@/server/services/apartment.service';
 
 export default async function ApartmentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const apartment = await apartmentService.get(id).catch((err) => {
-    if (err instanceof NotFoundError) notFound();
-    throw err;
-  });
-  return <ApartmentDetails initialApartment={apartment} />;
+  const [apartment, isAdmin] = await Promise.all([
+    apartmentService.get(id).catch((err) => {
+      if (err instanceof NotFoundError) notFound();
+      throw err;
+    }),
+    adminAuthService.isAdmin(),
+  ]);
+  const events = isAdmin ? await calendarRepository.findByApartmentId(id) : [];
+  return <ApartmentDetails initialApartment={apartment} initialEvents={events} />;
 }

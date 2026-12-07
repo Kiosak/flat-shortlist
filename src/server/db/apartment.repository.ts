@@ -12,7 +12,9 @@ import type {
 } from '@/domain/apartment';
 import { prisma } from './client';
 
-function toDomain(row: Omit<PrismaApartment, 'rawContent'> & { rawContent?: string | null }): Apartment {
+function toDomain(
+  row: Omit<PrismaApartment, 'rawContent'> & { rawContent?: string | null },
+): Apartment {
   return {
     ...row,
     rawContent: row.rawContent ?? null,
