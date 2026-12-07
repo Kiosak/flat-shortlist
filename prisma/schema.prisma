@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Apartment {
+  id             String    @id @default(uuid())
+  url            String    @unique
+  source         String    @default("other")
+  title          String?
+  rawNote        String    @map("raw_note")
+
+  district       String?
+  street         String?
+  lat            Float
+  lng            Float
+
+  price          Int?
+  currency       String    @default("PLN")
+  adminFee       Int?      @map("admin_fee")
+  mediaFee       Int?      @map("media_fee")
+  electricityFee Int?      @map("electricity_fee")
+  gasFee         Int?      @map("gas_fee")
+  utilitiesNote  String?   @map("utilities_note")
+  deposit        Int?
+  commissionFee  Int?      @map("commission_fee")
+  commissionNote String?   @map("commission_note")
+  totalMonthly   Int?      @map("total_monthly")
+
+  areaM2         Float?    @map("area_m2")
+  rooms          Int?
+  floor          Int?
+  totalFloors    Int?      @map("total_floors")
+  heating        String?
+  availableFrom  String?   @map("available_from")
+  advertiserType String?   @map("advertiser_type")
+  contact        String?
+  elevator       Boolean?
+  petsAllowed    Boolean?  @map("pets_allowed")
+  kidsAllowed    Boolean?  @map("kids_allowed")
+  balcony        Boolean?
+  garden         Boolean?
+  cellar         Boolean?
+  parking        Boolean?
+  duplex         Boolean?
+  isTop          Boolean   @default(false) @map("is_top")
+  furnished      Boolean?
+
+  description    String?
+  rawContent     String?   @map("raw_content")
+  images         String[]  @default([])
+  remoteImages   String[]  @default([]) @map("remote_images")
+  scrapeStatus   String    @default("pending") @map("scrape_status")
+  scrapeError    String?   @map("scrape_error")
+  lastScrapedAt  DateTime? @map("last_scraped_at")
+  version        Int       @default(0)
+
+  status         String    @default("new")
+  userNotes      String?   @map("user_notes")
+  questions      String[]  @default([])
+
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  @@map("apartments")
+}
