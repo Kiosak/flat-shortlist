@@ -91,6 +91,7 @@ export function AdminAuthButton() {
               <form onSubmit={onSubmit} className="space-y-3">
                 <Input
                   type="password"
+                  autoComplete="current-password"
                   value={secret}
                   onChange={(e) => setSecret(e.target.value)}
                   placeholder={t('secretPlaceholder')}
