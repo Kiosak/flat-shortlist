@@ -21,12 +21,25 @@ export function RouteTabs({
 }) {
   const navRef = useRef<HTMLElement>(null);
   const [pill, setPill] = useState<{ left: number; width: number } | null>(null);
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  const [pendingTo, setPendingTo] = useState<string | null>(null);
+  if (prevPathname !== pathname) {
+    setPrevPathname(pathname);
+    setPendingTo(null);
+  }
+  const activeHref = pendingTo ?? pathname;
+
+  useEffect(() => {
+    const clearPending = () => setPendingTo(null);
+    window.addEventListener('popstate', clearPending);
+    return () => window.removeEventListener('popstate', clearPending);
+  }, []);
 
   useEffect(() => {
     const updatePill = () => {
       const nav = navRef.current;
       if (!nav) return;
-      const activeEl = nav.querySelector<HTMLElement>('[aria-current="page"]');
+      const activeEl = nav.querySelector<HTMLElement>('[data-active="true"]');
       if (!activeEl) {
         setPill(null);
         return;
@@ -37,7 +50,14 @@ export function RouteTabs({
     updatePill();
     window.addEventListener('resize', updatePill);
     return () => window.removeEventListener('resize', updatePill);
-  }, [pathname, items.length]);
+  }, [activeHref, items.length]);
+
+  const handleTabClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+      return;
+    }
+    setPendingTo(href === pathname ? null : href);
+  };
 
   return (
     <nav
@@ -56,13 +76,15 @@ export function RouteTabs({
         />
       )}
       {items.map(({ href, label, icon: Icon }) => {
-        const active = pathname === href;
+        const active = activeHref === href;
         return (
           <Link
             key={href}
             href={href}
-            aria-current={active ? 'page' : undefined}
-            className={`relative z-10 inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors ${
+            aria-current={pathname === href ? 'page' : undefined}
+            data-active={active ? 'true' : undefined}
+            onClick={(e) => handleTabClick(e, href)}
+            className={`relative z-10 inline-flex h-7 cursor-pointer select-none items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors ${
               active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
             }`}
           >

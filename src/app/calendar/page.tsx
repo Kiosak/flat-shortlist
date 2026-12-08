@@ -10,7 +10,7 @@ export default async function CalendarPage() {
   }
   const [events, apartments] = await Promise.all([
     calendarRepository.findAll(),
-    apartmentService.list(),
+    apartmentService.listSummaries(),
   ]);
   return <CalendarPlanner initialEvents={events} apartments={apartments} />;
 }

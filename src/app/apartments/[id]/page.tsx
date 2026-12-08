@@ -6,14 +6,13 @@ import { NotFoundError } from '@/server/errors';
 import { apartmentService } from '@/server/services/apartment.service';
 
 export default async function ApartmentPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const [apartment, isAdmin] = await Promise.all([
+  const [{ id }, isAdmin] = await Promise.all([params, adminAuthService.isAdmin()]);
+  const [apartment, events] = await Promise.all([
     apartmentService.get(id).catch((err) => {
       if (err instanceof NotFoundError) notFound();
       throw err;
     }),
-    adminAuthService.isAdmin(),
+    isAdmin ? calendarRepository.findByApartmentId(id) : Promise.resolve([]),
   ]);
-  const events = isAdmin ? await calendarRepository.findByApartmentId(id) : [];
   return <ApartmentDetails initialApartment={apartment} initialEvents={events} />;
 }

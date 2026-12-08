@@ -29,7 +29,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import type { Apartment } from '@/domain/apartment';
+import type { ApartmentSummary } from '@/domain/apartment';
 import type { CalendarEvent } from '@/domain/calendar';
 import {
   buildIcs,
@@ -55,7 +55,7 @@ function formatDayHeading(key: string, locale: string): string {
   });
 }
 
-function resolveEndpoint(ev: CalendarEvent, apt?: Apartment): RouteEndpoint {
+function resolveEndpoint(ev: CalendarEvent, apt?: ApartmentSummary): RouteEndpoint {
   if (apt) {
     return {
       lat: apt.lat,
@@ -75,7 +75,7 @@ export function CalendarPlanner({
   apartments,
 }: {
   initialEvents: CalendarEvent[];
-  apartments: Apartment[];
+  apartments: ApartmentSummary[];
 }) {
   const { isAdmin } = useAdmin();
   const DAYS_PER_PAGE = 10;

@@ -9,21 +9,25 @@ export default async function MapPage({
 }: {
   searchParams: Promise<{ focus?: string; date?: string }>;
 }) {
-  const [{ focus, date }, apartments, isAdmin] = await Promise.all([
-    searchParams,
-    apartmentService.list(),
-    adminAuthService.isAdmin(),
-  ]);
+  const [{ focus, date }, isAdmin] = await Promise.all([searchParams, adminAuthService.isAdmin()]);
 
-  let dayEvents: Awaited<ReturnType<typeof calendarRepository.findByDateRange>> = [];
+  let dateRange: { from: Date; to: Date } | null = null;
   if (date && isAdmin && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
     const base = new Date(`${date}T00:00:00Z`);
     if (!Number.isNaN(base.getTime())) {
-      const from = new Date(base.getTime() - 24 * 60 * 60 * 1000);
-      const to = new Date(base.getTime() + 2 * 24 * 60 * 60 * 1000);
-      dayEvents = await calendarRepository.findByDateRange(from, to);
+      dateRange = {
+        from: new Date(base.getTime() - 24 * 60 * 60 * 1000),
+        to: new Date(base.getTime() + 2 * 24 * 60 * 60 * 1000),
+      };
     }
   }
+
+  const [apartments, dayEvents] = await Promise.all([
+    apartmentService.list(),
+    dateRange
+      ? calendarRepository.findByDateRange(dateRange.from, dateRange.to)
+      : Promise.resolve([]),
+  ]);
 
   return (
     <ApartmentMap

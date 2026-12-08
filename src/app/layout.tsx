@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
+import NextTopLoader from 'nextjs-toploader';
 import { AdminProvider } from '@/components/AdminProvider';
 import { AppHeader } from '@/components/AppHeader';
 import { ThemeProvider } from '@/components/ThemeProvider';
@@ -50,6 +51,7 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
               initialIsAdmin={adminSession.isAdmin}
               authEnabled={adminSession.authEnabled}
             >
+              <NextTopLoader color="var(--primary)" showSpinner={false} />
               <AppHeader />
               <div className="flex-1">{children}</div>
             </AdminProvider>

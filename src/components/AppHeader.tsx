@@ -6,6 +6,7 @@ import { Calendar, List, MapPin, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { AdminAuthButton } from '@/components/AdminAuthButton';
 import { useAdmin } from '@/components/AdminProvider';
+import { BrandMark } from '@/components/BrandMark';
 import { LocaleSwitcher } from '@/components/LocaleSwitcher';
 import { RouteTabs, type RouteTabItem } from '@/components/RouteTabs';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -29,20 +30,7 @@ export function AppHeader() {
         href="/"
         className="flex min-w-0 items-center gap-2.5 rounded-lg py-1 pr-2 transition-opacity hover:opacity-85"
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 32 32"
-          fill="none"
-          className="h-8 w-8 shrink-0"
-          aria-hidden="true"
-        >
-          <rect width="32" height="32" rx="8" fill="#E11D48" />
-          <path
-            d="M16 6.5C11.86 6.5 8.5 9.86 8.5 14C8.5 19.25 16 26 16 26C16 26 23.5 19.25 23.5 14C23.5 9.86 20.14 6.5 16 6.5Z"
-            fill="white"
-          />
-          <path d="M16 10.5L12 13.8V17.5H14.5V15.2H17.5V17.5H20V13.8L16 10.5Z" fill="#E11D48" />
-        </svg>
+        <BrandMark className="h-8 w-8 shrink-0" />
         <span className="truncate text-sm font-semibold tracking-tight text-foreground sm:text-base">
           {t('title')}
         </span>

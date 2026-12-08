@@ -77,6 +77,10 @@ type SystemField = 'id' | 'version' | 'createdAt' | 'updatedAt';
 export type ApartmentDraft = Partial<Omit<Apartment, SystemField>> &
   Pick<Apartment, 'url' | 'rawNote' | 'lat' | 'lng'>;
 export type ApartmentPatch = Partial<Omit<Apartment, SystemField | 'url' | 'source'>>;
+export type ApartmentSummary = Pick<
+  Apartment,
+  'id' | 'url' | 'title' | 'district' | 'street' | 'lat' | 'lng'
+>;
 
 export function detectSource(url: string): ListingSource {
   if (url.includes('olx.pl')) return 'olx';

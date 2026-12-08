@@ -4,6 +4,7 @@ import {
   type Apartment,
   type ApartmentDraft,
   type ApartmentPatch,
+  type ApartmentSummary,
 } from '@/domain/apartment';
 import { DEFAULT_MAP_CENTER } from '@/config/geo.config';
 import type { CreateStructuredInput } from '@/server/http/apartment.validation';
@@ -23,6 +24,10 @@ async function getOrThrow(id: string): Promise<Apartment> {
 export const apartmentService = {
   async list(): Promise<Apartment[]> {
     return repo.findAll();
+  },
+
+  async listSummaries(): Promise<ApartmentSummary[]> {
+    return repo.findAllSummaries();
   },
 
   get: getOrThrow,

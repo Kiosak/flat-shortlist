@@ -4,10 +4,10 @@ import { calendarRepository } from '@/server/db/calendar.repository';
 import { apartmentService } from '@/server/services/apartment.service';
 
 export default async function HomePage() {
-  const [apartments, isAdmin] = await Promise.all([
+  const isAdmin = await adminAuthService.isAdmin();
+  const [apartments, events] = await Promise.all([
     apartmentService.list(),
-    adminAuthService.isAdmin(),
+    isAdmin ? calendarRepository.findAll() : Promise.resolve([]),
   ]);
-  const events = isAdmin ? await calendarRepository.findAll() : [];
   return <ApartmentTable initialApartments={apartments} events={events} />;
 }

@@ -6,6 +6,7 @@ import type {
   ApartmentDraft,
   ApartmentPatch,
   ApartmentStatus,
+  ApartmentSummary,
   HeatingType,
   ListingSource,
   ScrapeStatus,
@@ -13,10 +14,14 @@ import type {
 import { prisma } from './client';
 
 function toDomain(
-  row: Omit<PrismaApartment, 'rawContent'> & { rawContent?: string | null },
+  row: Omit<PrismaApartment, 'rawContent' | 'description'> & {
+    rawContent?: string | null;
+    description?: string | null;
+  },
 ): Apartment {
   return {
     ...row,
+    description: row.description ?? null,
     rawContent: row.rawContent ?? null,
     source: row.source as ListingSource,
     heating: row.heating as HeatingType | null,
@@ -44,10 +49,25 @@ function toPatchData(patch: ApartmentPatch) {
 export const apartmentRepository = {
   async findAll(): Promise<Apartment[]> {
     const rows = await prisma.apartment.findMany({
-      omit: { rawContent: true },
+      omit: { rawContent: true, description: true },
       orderBy: [{ isTop: 'desc' }, { createdAt: 'desc' }],
     });
     return rows.map(toDomain);
+  },
+
+  async findAllSummaries(): Promise<ApartmentSummary[]> {
+    return prisma.apartment.findMany({
+      select: {
+        id: true,
+        url: true,
+        title: true,
+        district: true,
+        street: true,
+        lat: true,
+        lng: true,
+      },
+      orderBy: [{ isTop: 'desc' }, { createdAt: 'desc' }],
+    });
   },
 
   async findById(id: string): Promise<Apartment | null> {
